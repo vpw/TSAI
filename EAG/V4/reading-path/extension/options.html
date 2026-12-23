@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="sidepanel.css">
+<title>Reading Path options</title>
+<h1>Reading Path options</h1>
+<label>Gemini API key <input id="key" type="password" autocomplete="off"></label>
+<p class="muted">Kept in this browser's extension storage and sent only to Google's Gemini API.</p>
+<label>First model <input id="modelA" list="models"></label>
+<label>Second model <input id="modelB" list="models"></label>
+<datalist id="models"></datalist>
+<p class="muted">Prices in USD per million tokens (input, output). Defaults are Google's list prices on 23 Dec 2026.</p>
+<div class="row">First <input id="inA" type="number" step="any"><input id="outA" type="number" step="any"></div>
+<div class="row">Second <input id="inB" type="number" step="any"><input id="outB" type="number" step="any"></div>
+<p><button id="save">Save</button> <span id="status" role="status"></span></p>
+<h2>Baseline tasks</h2>
+<p class="muted">Runs 5 summaries on each model and gives a table for the repository.</p>
+<button id="run">Run baseline</button>
+<pre id="progress"></pre>
+<pre id="table"></pre>
+<script type="module" src="options.js"></script>

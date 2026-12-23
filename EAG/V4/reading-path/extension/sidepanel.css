@@ -9,3 +9,8 @@ button, select, input { font: inherit; padding: 4px 8px; }
 #summary { display: inline-block; margin-left: 10px; }
 .item { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .item button { border: 0; background: none; cursor: pointer; opacity: .6; float: right; }
+.ai { margin-top: 10px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-height: 240px; overflow: auto; background: #8881; padding: 6px; }
+.error { color: #c0392b; } .thought { font-style: italic; }
+#steps summary { cursor: pointer; font-size: 12px; overflow-wrap: anywhere; }
+#path li { margin-bottom: 6px; }

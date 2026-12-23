@@ -23,7 +23,7 @@ export async function fetchPaper(id) {
   if (!entry || !text('published')) throw new Error(`arXiv has no paper with id ${id}.`);
   const category = entry.getElementsByTagName('arxiv:primary_category')[0]?.getAttribute('term') || '';
   return {
-    id, title: text('title'), published: text('published').slice(0, 10), category,
+    id, title: text('title'), abstract: text('summary'), published: text('published').slice(0, 10), category,
     authors: [...entry.querySelectorAll('author > name')].map(n => n.textContent.trim())
   };
 }

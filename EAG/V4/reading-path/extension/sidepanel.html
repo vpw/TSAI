@@ -13,7 +13,22 @@
     <datalist id="areas"></datalist>
     <button id="save">Save to library</button>
     <a id="summary" target="_blank" rel="noopener" hidden>Summary on instaxiv</a>
+    <div class="row ai">
+      <select id="model" aria-label="Gemini model"></select>
+      <button id="summarise">Summarise</button>
+      <button id="build">Build reading path</button>
+      <button id="stop" hidden>Stop</button>
+      <button id="options">Options</button>
+    </div>
+    <pre id="streaming" hidden></pre>
+    <div id="digest" aria-live="polite"></div>
   </div>
+</section>
+<section id="agent" hidden>
+  <h2>Reading path <span id="agentState" class="muted"></span></h2>
+  <ol id="path"></ol>
+  <details id="trace" open><summary>Agent steps</summary><div id="steps"></div></details>
+  <button id="exportLog">Export agent log</button>
 </section>
 <section>
   <h2>Library <span id="count" class="muted"></span></h2>

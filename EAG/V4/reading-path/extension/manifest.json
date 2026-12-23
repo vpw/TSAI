@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Reading Path",
-  "version": "0.1.0",
-  "description": "Keep a library of arXiv papers to read, with status and research area.",
+  "version": "0.3.0",
+  "description": "Works out what to read before an arXiv paper and keeps your reading library.",
   "permissions": ["storage", "sidePanel"],
-  "host_permissions": ["https://arxiv.org/*", "https://www.arxiv.org/*", "https://export.arxiv.org/*", "https://instaxiv.com/*"],
+  "host_permissions": ["https://arxiv.org/*", "https://www.arxiv.org/*", "https://export.arxiv.org/*", "https://instaxiv.com/*", "https://api.semanticscholar.org/*", "https://generativelanguage.googleapis.com/*"],
   "background": { "service_worker": "background.js" },
   "side_panel": { "default_path": "sidepanel.html" },
+  "options_page": "options.html",
   "action": { "default_title": "Open Reading Path" }
 }

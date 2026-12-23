@@ -1,0 +1,84 @@
+import { DEFAULT_MODELS, listModels, structured } from './gemini.js';
+import { BASELINE, SUMMARY_SCHEMA, summaryPrompt, resultsTable } from './tasks.js';
+import { fetchPaper } from './papers.js';
+
+const $ = id => document.getElementById(id);
+const DEFAULT_PRICES = [{ input: 0.75, output: 3.75 }, { input: 0.30, output: 2.50 }];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const saved = await chrome.storage.local.get({ geminiKey: '', models: DEFAULT_MODELS, prices: DEFAULT_PRICES });
+$('key').value = saved.geminiKey;
+[$('modelA').value, $('modelB').value] = saved.models;
+[[$('inA').value, $('outA').value], [$('inB').value, $('outB').value]] = saved.prices.map(p => [p.input, p.output]);
+
+async function save() {
+  const settings = {
+    geminiKey: $('key').value.trim(),
+    models: [$('modelA').value.trim(), $('modelB').value.trim()],
+    prices: [{ input: +$('inA').value, output: +$('outA').value }, { input: +$('inB').value, output: +$('outB').value }]
+  };
+  await chrome.storage.local.set(settings);
+  return settings;
+}
+
+async function loadList(key) {
+  const names = await listModels(key);
+  $('models').replaceChildren(...names.map(n => new Option(n)));
+  return names;
+}
+
+$('save').onclick = async () => {
+  const { geminiKey, models } = await save();
+  if (!geminiKey) { $('status').textContent = 'Saved without a key.'; return; }
+  try {
+    const names = await loadList(geminiKey);
+    const unknown = models.filter(m => !names.includes(m));
+    $('status').textContent = unknown.length ? `Saved. The key works, but these models are not listed: ${unknown.join(', ')}` : 'Saved. The key works.';
+  } catch (err) {
+    $('status').textContent = `Saved, but: ${err.message}`;
+  }
+};
+
+$('run').onclick = async () => {
+  $('run').disabled = true;
+  $('table').textContent = '';
+  const log = line => { $('progress').textContent += line + '\n'; };
+  $('progress').textContent = '';
+  try {
+    const { geminiKey, models, prices } = await save();
+    const papers = [];
+    for (const task of BASELINE) { papers.push(await fetchPaper(task.id)); await sleep(3000); }
+    const rows = [];
+    for (const [m, model] of models.entries()) {
+      const row = { model, price: prices[m], total: BASELINE.length, success: 0, validFirst: 0, ms: 0, usage: { input: 0, output: 0 } };
+      for (const [i, task] of BASELINE.entries()) {
+        const start = performance.now();
+        let outcome;
+        try {
+          const r = await structured({ model, key: geminiKey, schema: SUMMARY_SCHEMA, prompt: summaryPrompt(papers[i]) });
+          const ok = task.pass(r.value);
+          row.success += ok;
+          row.validFirst += r.attempts === 1;
+          row.usage.input += r.usage.input;
+          row.usage.output += r.usage.output;
+          outcome = `${ok ? 'pass' : 'fail'}, attempt ${r.attempts}`;
+        } catch (err) {
+          row.usage.input += err.usage?.input || 0;
+          row.usage.output += err.usage?.output || 0;
+          outcome = err.message;
+        }
+        const ms = performance.now() - start;
+        row.ms += ms;
+        log(`${model} | ${task.id} ${task.task}: ${outcome} (${(ms / 1000).toFixed(1)} s)`);
+      }
+      rows.push(row);
+    }
+    $('table').textContent = resultsTable(rows);
+  } catch (err) {
+    log(err.message);
+  } finally {
+    $('run').disabled = false;
+  }
+};
+
+if (saved.geminiKey) loadList(saved.geminiKey).catch(() => {});
