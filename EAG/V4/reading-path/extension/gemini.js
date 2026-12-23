@@ -1,30 +1,14 @@
-// Minimal Gemini REST client: model list, one turn, streamed turn, schema-checked JSON.
+// Minimal Gemini REST client, plus schema-checked JSON for either provider.
+import { request, readEvents } from './http.js';
+import { streamChat, isOpenRouter } from './openrouter.js';
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 export const DEFAULT_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+export const HAIKU = 'anthropic/claude-haiku-5.5';
+export const keyFor = (model, settings) => isOpenRouter(model) ? settings.openrouterKey : settings.geminiKey;
 
-async function call(path, { key, body, signal, fetchFn = fetch, onRetry, timeoutMs = 120000 }) {
+function call(path, { key, body, signal, fetchFn, onRetry }) {
   if (!key) throw new Error('No Gemini API key. Add it on the options page.');
-  for (let attempt = 0; ; attempt++) {
-    const limit = AbortSignal.timeout(timeoutMs);
-    const res = await fetchFn(`${BASE}/${path}`, {
-      method: body ? 'POST' : 'GET', signal: signal ? AbortSignal.any([signal, limit]) : limit,
-      headers: { 'x-goog-api-key': key, ...(body && { 'Content-Type': 'application/json' }) },
-      ...(body && { body: JSON.stringify(body) })
-    }).catch(err => {
-      if (err.name === 'TimeoutError') throw new Error(`Gemini did not answer within ${timeoutMs / 1000} s. Try again, or pick the other model.`);
-      throw err;
-    });
-    if (res.ok) return res;
-    const detail = await res.json().then(j => j.error?.message).catch(() => '');
-    if ((res.status === 429 || res.status >= 500) && attempt < 3) {
-      const seconds = 5 * 2 ** attempt;
-      onRetry?.(`Gemini ${res.status} (${detail || res.statusText}). Retrying in ${seconds} s.`);
-      await new Promise(r => setTimeout(r, seconds * 1000));
-      signal?.throwIfAborted();
-      continue;
-    }
-    throw new Error(`Gemini ${res.status}: ${detail || res.statusText}`);
-  }
+  return request(`${BASE}/${path}`, { name: 'Gemini', headers: { 'x-goog-api-key': key }, body, signal, fetchFn, onRetry });
 }
 
 export async function listModels(key, fetchFn) {
@@ -40,25 +24,19 @@ export async function generate({ model, key, body, signal, fetchFn, onRetry }) {
 // Server-sent events: calls onText with the text so far; returns the full text and token usage.
 export async function stream({ model, key, body, signal, fetchFn, onText, onRetry }) {
   const res = await call(`models/${model}:streamGenerateContent?alt=sse`, { key, body, signal, fetchFn, onRetry });
-  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-  let buffer = '', text = '', usage = {};
-  const take = line => {
-    if (!line.startsWith('data:')) return;
-    const chunk = JSON.parse(line.slice(5));
+  let text = '', usage = {};
+  await readEvents(res, chunk => {
     for (const part of chunk.candidates?.[0]?.content?.parts || []) if (part.text && !part.thought) text += part.text;
     usage = chunk.usageMetadata || usage;
     onText?.(text);
-  };
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    const lines = (buffer + value).split('\n');
-    buffer = lines.pop();
-    lines.forEach(l => take(l.trim()));
-  }
-  take(buffer.trim());
-  return { text, usage };
+  });
+  return { text, usage: { input: usage.promptTokenCount || 0, output: (usage.candidatesTokenCount || 0) + (usage.thoughtsTokenCount || 0) } };
 }
+
+// OpenRouter's strict mode wants every object closed.
+export const closed = schema => schema.type === 'object'
+  ? { ...schema, additionalProperties: false, properties: Object.fromEntries(Object.entries(schema.properties).map(([k, s]) => [k, closed(s)])) }
+  : schema.type === 'array' ? { ...schema, items: closed(schema.items) } : schema;
 
 // Enough of JSON Schema for our replies: object, array, string.
 export function validate(value, schema, path = 'reply') {
@@ -77,9 +55,9 @@ export function validate(value, schema, path = 'reply') {
   return value.trim?.() === '' ? [`${path} is empty`] : [];
 }
 
-export function addUsage(total, usage = {}) {
-  total.input += usage.promptTokenCount || 0;
-  total.output += (usage.candidatesTokenCount || 0) + (usage.thoughtsTokenCount || 0);
+export function addUsage(total, usage) {
+  total.input += usage.input;
+  total.output += usage.output;
   return total;
 }
 
@@ -89,13 +67,17 @@ export async function structured({ model, key, prompt, schema, signal, fetchFn, 
   let problem = '';
   for (let attempt = 1; attempt <= 2; attempt++) {
     const retry = problem ? `\n\nYour previous reply was rejected: ${problem}. Return JSON that follows the schema.` : '';
-    const reply = await stream({
-      model, key, signal, fetchFn, onText, onRetry,
-      body: {
-        contents: [{ role: 'user', parts: [{ text: prompt + retry }] }],
-        generationConfig: { responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema } } }
-      }
-    });
+    const text_ = prompt + retry;
+    const common = { key, signal, fetchFn, onText, onRetry };
+    const reply = isOpenRouter(model)
+      ? await streamChat({
+        ...common,
+        body: { model, messages: [{ role: 'user', content: text_ }], response_format: { type: 'json_schema', json_schema: { name: 'summary', strict: true, schema: closed(schema) } } }
+      })
+      : await stream({
+        ...common, model,
+        body: { contents: [{ role: 'user', parts: [{ text: text_ }] }], generationConfig: { responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema } } } }
+      });
     addUsage(usage, reply.usage);
     try {
       const value = JSON.parse(reply.text);

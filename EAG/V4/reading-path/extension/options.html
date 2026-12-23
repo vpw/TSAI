@@ -5,7 +5,9 @@
 <title>Reading Path options</title>
 <h1>Reading Path options</h1>
 <label>Gemini API key <input id="key" type="password" autocomplete="off"></label>
-<p class="muted">Kept in this browser's extension storage and sent only to Google's Gemini API.</p>
+<label>OpenRouter API key <input id="orKey" type="password" autocomplete="off"></label>
+<p class="muted">Keys are kept in this browser's extension storage. Each is sent only to its own provider.</p>
+<p class="muted">Models with a "/" (such as anthropic/claude-haiku-5.5, $0.10 in, $0.50 out) use OpenRouter.</p>
 <label>First model <input id="modelA" list="models"></label>
 <label>Second model <input id="modelB" list="models"></label>
 <datalist id="models"></datalist>

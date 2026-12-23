@@ -4,7 +4,7 @@ A Chrome extension that works out what to read before an arXiv paper, and keeps 
 
 ## Install
 1. `chrome://extensions`, turn on Developer mode, "Load unpacked", choose `extension/`.
-2. Open the extension's options, paste a Gemini API key (from Google AI Studio), Save.
+2. Open the extension's options, paste a Gemini API key (Google AI Studio) and/or an OpenRouter key, Save.
 3. Open an arXiv abstract, HTML or PDF page and click the extension icon.
 
 ## Use

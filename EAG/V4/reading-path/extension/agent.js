@@ -1,5 +1,6 @@
 // The agent: a Gemini function-calling loop. Every turn carries the whole history.
-import { generate, addUsage } from './gemini.js';
+import { addUsage } from './gemini.js';
+import { createSession } from './session.js';
 import { candidates } from './sources.js';
 
 export const MAX_PAPERS = 10;
@@ -81,30 +82,34 @@ export function createTools(rootId, env) {
 
 export async function runAgent({ rootId, model, key, env, onEvent, signal, fetchFn }) {
   const tools = createTools(rootId, env);
-  const contents = [{ role: 'user', parts: [{ text: `Build the reading path for arXiv paper ${rootId}.` }] }];
+  const question = `Build the reading path for arXiv paper ${rootId}.`;
+  const session = createSession({ model, key, system: SYSTEM, declarations: DECLARATIONS, question, signal, fetchFn });
   const usage = { input: 0, output: 0 };
   const emit = e => onEvent({ ...e, time: new Date().toISOString() });
-  emit({ type: 'query', text: contents[0].parts[0].text, model });
+  emit({ type: 'query', text: question, model });
+  let triedToSave = false, nudged = false;
   for (let turn = 1; turn <= MAX_TURNS; turn++) {
     signal?.throwIfAborted();
     emit({ type: 'waiting', turn });
-    const reply = await generate({
-      model, key, signal, fetchFn,
-      onRetry: text => emit({ type: 'note', turn, text }),
-      body: { systemInstruction: { parts: [{ text: SYSTEM }] }, contents, tools: [{ functionDeclarations: DECLARATIONS }] }
-    });
-    addUsage(usage, reply.usageMetadata);
-    const content = reply.candidates?.[0]?.content;
-    if (!content?.parts) throw new Error(`Gemini returned no content (${reply.candidates?.[0]?.finishReason || reply.promptFeedback?.blockReason || 'unknown'}).`);
-    contents.push(content); // unchanged: thought signatures must go back with their parts
-    const text = content.parts.filter(p => p.text && !p.thought).map(p => p.text).join('').trim();
-    const calls = content.parts.filter(p => p.functionCall).map(p => p.functionCall);
-    if (text) emit({ type: calls.length ? 'thought' : 'final', turn, text });
+    const reply = await session.next(text => emit({ type: 'note', turn, text }));
+    addUsage(usage, reply.usage);
+    const { text, calls } = reply;
+    const finishedEarly = !calls.length && !triedToSave && !nudged;
+    if (text) emit({ type: calls.length || finishedEarly ? 'thought' : 'final', turn, text });
+    if (finishedEarly) {
+      // A written reading order is not the task: the path only exists once papers are saved.
+      nudged = true;
+      const nudge = 'You have not saved anything, so the reading path is empty. Call save_to_library for each real prerequisite (not methods that are only compared against), then call get_references on those you saved. If there truly are none with an arXiv id, say so.';
+      emit({ type: 'note', turn, text: nudge });
+      session.say(nudge);
+      continue;
+    }
     if (!calls.length) return { path: tools.path(), usage, turns: turn };
-    const parts = [];
-    for (const { name, args = {}, id } of calls) {
+    const results = [];
+    for (const { name, args, id } of calls) {
       signal?.throwIfAborted();
       emit({ type: 'call', turn, name, args });
+      if (name === 'save_to_library') triedToSave = true;
       let response;
       try {
         if (!Object.hasOwn(tools.run, name)) throw new Error(`Unknown tool ${name}.`);
@@ -115,9 +120,9 @@ export async function runAgent({ rootId, model, key, env, onEvent, signal, fetch
         response = { error: err.message };
       }
       emit({ type: 'result', turn, name, response });
-      parts.push({ functionResponse: { name, ...(id && { id }), response } });
+      results.push({ name, id, response });
     }
-    contents.push({ role: 'user', parts });
+    session.respond(results);
   }
   emit({ type: 'final', text: `Stopped after ${MAX_TURNS} turns.` });
   return { path: tools.path(), usage, turns: MAX_TURNS };

@@ -18,6 +18,7 @@ test('structured retries once with the error message', async () => {
   const result = await structured({ model: 'm', key: 'k', prompt: 'p', schema, fetchFn: async (_, o) => { bodies.push(o.body); return replies.shift(); } });
   assert.equal(result.attempts, 2);
   assert.deepEqual(result.usage, { input: 20, output: 10 });
+  assert.equal(bodies.length, 2);
   assert.match(bodies[1], /reply\.a is missing/);
 });
 
@@ -75,4 +76,36 @@ test('the loop returns errors to the model and sends the whole history back', as
   assert.equal(bodies[2].contents[1].parts[1].thoughtSignature, 'sig');
   assert.match(bodies[1].contents[2].parts[0].functionResponse.response.error, /Missing argument/);
   assert.deepEqual(events.map(e => e.type).filter(t => t !== 'waiting'), ['query', 'thought', 'call', 'result', 'call', 'result', 'final']);
+});
+
+test('a run that finishes without saving is pushed back once', async () => {
+  const turn = parts => new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts } }] }));
+  const replies = [turn([{ text: 'Read X.' }]), turn([{ text: 'There are none.' }])];
+  const events = [];
+  const result = await runAgent({ rootId: 'root', model: 'm', key: 'k', env: fakeEnv(), onEvent: e => events.push(e), fetchFn: async () => replies.shift() });
+  assert.equal(result.turns, 2);
+  assert.deepEqual(events.filter(e => e.type !== 'waiting').map(e => e.type), ['query', 'thought', 'note', 'final']);
+});
+
+test('OpenRouter runs tools and answers each call by id', async () => {
+  const reply = message => new Response(JSON.stringify({ choices: [{ message }], usage: { prompt_tokens: 3, completion_tokens: 1 } }));
+  const call = (id, name, args) => ({ role: 'assistant', content: null, tool_calls: [{ id, type: 'function', function: { name, arguments: JSON.stringify(args) } }] });
+  const replies = [
+    reply(call('c1', 'save_to_library', { arxiv_id: 'a', required_by: 'root', reason: 'r', area: 'x' })),
+    reply({ role: 'assistant', content: 'Read a.' })
+  ];
+  const bodies = [];
+  const result = await runAgent({ rootId: 'root', model: 'anthropic/x', key: 'k', env: fakeEnv(), onEvent: () => {}, fetchFn: async (url, o) => { assert.match(url, /openrouter/); bodies.push(JSON.parse(o.body)); return replies.shift(); } });
+  assert.equal(result.path.length, 1);
+  assert.deepEqual(result.usage, { input: 6, output: 2 });
+  assert.equal(bodies[1].messages.at(-1).tool_call_id, 'c1');
+});
+
+test('OpenRouter summary reads the stream and closes the schema', async () => {
+  let body;
+  const stream = ': keep-alive\n\ndata: {"choices":[{"delta":{"content":"{\\"a\\":\\"ok\\"}"}}]}\n\ndata: {"choices":[],"usage":{"prompt_tokens":7,"completion_tokens":2}}\n\ndata: [DONE]\n\n';
+  const result = await structured({ model: 'anthropic/x', key: 'k', prompt: 'p', schema, fetchFn: async (_, o) => { body = JSON.parse(o.body); return new Response(stream); } });
+  assert.deepEqual(result.value, { a: 'ok' });
+  assert.deepEqual(result.usage, { input: 7, output: 2 });
+  assert.equal(body.response_format.json_schema.schema.additionalProperties, false);
 });

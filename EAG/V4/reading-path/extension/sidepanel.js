@@ -1,4 +1,4 @@
-import { DEFAULT_MODELS, structured } from './gemini.js';
+import { DEFAULT_MODELS, HAIKU, keyFor, structured } from './gemini.js';
 import { SUMMARY_SCHEMA, summaryPrompt } from './tasks.js';
 import { fetchReferences, htmlReferences, readSection } from './sources.js';
 import { runAgent } from './agent.js';
@@ -82,13 +82,14 @@ $('save').onclick = async () => {
 $('filter').onchange = renderList;
 
 const el = (tag, textContent, className = '') => Object.assign(document.createElement(tag), { textContent, className });
-const settings = () => chrome.storage.local.get({ geminiKey: '', models: DEFAULT_MODELS });
+const settings = () => chrome.storage.local.get({ geminiKey: '', openrouterKey: '', models: DEFAULT_MODELS });
 
 async function loadModels() {
   const { models } = await settings();
   const chosen = $('model').value;
-  $('model').replaceChildren(...models.map(m => option(m)));
-  if (models.includes(chosen)) $('model').value = chosen;
+  const all = [...new Set([...models, HAIKU])];
+  $('model').replaceChildren(...all.map(m => option(m)));
+  if (all.includes(chosen)) $('model').value = chosen;
 }
 
 $('options').onclick = () => chrome.runtime.openOptionsPage();
@@ -98,12 +99,12 @@ $('summarise').onclick = async () => {
   $('summarise').disabled = true;
   $('digest').replaceChildren();
   $('streaming').hidden = false;
-  $('streaming').textContent = 'Waiting for Gemini…';
+  $('streaming').textContent = 'Waiting for the model…';
   try {
     const paper = current.abstract ? current : { ...current, ...await fetchPaper(id) };
-    const { geminiKey } = await settings();
+    const key = keyFor($('model').value, await settings());
     const { value } = await structured({
-      model: $('model').value, key: geminiKey, schema: SUMMARY_SCHEMA,
+      model: $('model').value, key, schema: SUMMARY_SCHEMA,
       prompt: summaryPrompt(paper, [...new Set(Object.values(library).map(p => p.area))]),
       onText: text => { if (id === shownId) $('streaming').textContent = text; }
     });
@@ -137,7 +138,7 @@ let ticker = null;
 function waiting(rootId, turn) {
   clearInterval(ticker);
   const start = Date.now();
-  const show = () => { $('agentState').textContent = `for ${rootId}: waiting for Gemini, call ${turn} (${Math.round((Date.now() - start) / 1000)} s)`; };
+  const show = () => { $('agentState').textContent = `for ${rootId}: waiting for the model, call ${turn} (${Math.round((Date.now() - start) / 1000)} s)`; };
   show();
   ticker = setInterval(show, 1000);
 }
@@ -160,7 +161,7 @@ function renderEvent(e) {
 
 $('build').onclick = async () => {
   const rootId = shownId;
-  const { geminiKey } = await settings();
+  const key = keyFor($('model').value, await settings());
   controller = new AbortController();
   log = [];
   $('agent').hidden = false;
@@ -180,7 +181,7 @@ $('build').onclick = async () => {
     save: (paper, changes) => persist(upsert(library, paper, changes))
   };
   try {
-    const result = await runAgent({ rootId, model: $('model').value, key: geminiKey, env, onEvent: e => renderEvent({ ...e, rootId }), signal: controller.signal });
+    const result = await runAgent({ rootId, model: $('model').value, key, env, onEvent: e => renderEvent({ ...e, rootId }), signal: controller.signal });
     renderPath(result.path);
     await chrome.storage.local.set({ lastRun: { rootId, path: result.path, log } });
     $('agentState').textContent = `for ${rootId}: ${result.path.length} papers, ${result.turns} model calls`;
