@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="sidepanel.css">
+<title>Reading Path</title>
+<section id="current" aria-live="polite">
+  <p id="message">Open an arXiv paper to add it.</p>
+  <div id="paper" hidden>
+    <h1 id="title"></h1>
+    <p id="meta" class="muted"></p>
+    <label>Status <select id="status"></select></label>
+    <label>Research area <input id="area" list="areas"></label>
+    <datalist id="areas"></datalist>
+    <button id="save">Save to library</button>
+    <a id="summary" target="_blank" rel="noopener" hidden>Summary on instaxiv</a>
+  </div>
+</section>
+<section>
+  <h2>Library <span id="count" class="muted"></span></h2>
+  <div class="row">
+    <select id="filter" aria-label="Filter by status"></select>
+    <button id="exportMd">Export Markdown</button>
+    <button id="exportJson">Export JSON</button>
+  </div>
+  <div id="list"></div>
+</section>
+<script type="module" src="sidepanel.js"></script>
