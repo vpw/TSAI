@@ -74,5 +74,5 @@ test('the loop returns errors to the model and sends the whole history back', as
   assert.equal(bodies[2].contents.length, 5);
   assert.equal(bodies[2].contents[1].parts[1].thoughtSignature, 'sig');
   assert.match(bodies[1].contents[2].parts[0].functionResponse.response.error, /Missing argument/);
-  assert.deepEqual(events.map(e => e.type), ['query', 'thought', 'call', 'result', 'call', 'result', 'final']);
+  assert.deepEqual(events.map(e => e.type).filter(t => t !== 'waiting'), ['query', 'thought', 'call', 'result', 'call', 'result', 'final']);
 });

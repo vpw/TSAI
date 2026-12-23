@@ -47,15 +47,17 @@ $('run').onclick = async () => {
   try {
     const { geminiKey, models, prices } = await save();
     const papers = [];
+    log('Fetching the 5 papers from arXiv (about 15 s)…');
     for (const task of BASELINE) { papers.push(await fetchPaper(task.id)); await sleep(3000); }
     const rows = [];
     for (const [m, model] of models.entries()) {
       const row = { model, price: prices[m], total: BASELINE.length, success: 0, validFirst: 0, ms: 0, usage: { input: 0, output: 0 } };
       for (const [i, task] of BASELINE.entries()) {
+        log(`${model} | ${task.id}: waiting…`);
         const start = performance.now();
         let outcome;
         try {
-          const r = await structured({ model, key: geminiKey, schema: SUMMARY_SCHEMA, prompt: summaryPrompt(papers[i]) });
+          const r = await structured({ model, key: geminiKey, schema: SUMMARY_SCHEMA, prompt: summaryPrompt(papers[i]), onRetry: log });
           const ok = task.pass(r.value);
           row.success += ok;
           row.validFirst += r.attempts === 1;

@@ -87,8 +87,10 @@ export async function runAgent({ rootId, model, key, env, onEvent, signal, fetch
   emit({ type: 'query', text: contents[0].parts[0].text, model });
   for (let turn = 1; turn <= MAX_TURNS; turn++) {
     signal?.throwIfAborted();
+    emit({ type: 'waiting', turn });
     const reply = await generate({
       model, key, signal, fetchFn,
+      onRetry: text => emit({ type: 'note', turn, text }),
       body: { systemInstruction: { parts: [{ text: SYSTEM }] }, contents, tools: [{ functionDeclarations: DECLARATIONS }] }
     });
     addUsage(usage, reply.usageMetadata);

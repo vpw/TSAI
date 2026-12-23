@@ -31,6 +31,31 @@ export function candidates(references, limit = 20) {
     }));
 }
 
+// For papers too new for Semantic Scholar: the bibliography and citing paragraphs from arXiv's HTML.
+export async function htmlReferences(id, fetchFn = fetch) {
+  const res = await fetchFn(`https://arxiv.org/html/${id}`);
+  if (!res.ok) throw new Error(`Semantic Scholar does not have ${id} and arXiv has no HTML version. Name prerequisites from the abstract.`);
+  const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+  const clean = s => s.replace(/\s+/g, ' ').trim();
+  const cited = new Map();
+  for (const a of doc.querySelectorAll('a[href*="#bib."]')) {
+    const key = a.getAttribute('href').split('#')[1];
+    const block = a.closest('p, li, td, figcaption');
+    if (!block) continue;
+    if (!cited.has(key)) cited.set(key, new Set());
+    cited.get(key).add(clean(block.textContent).slice(0, 250));
+  }
+  return [...doc.querySelectorAll('li.ltx_bibitem')].map(li => {
+    const entry = clean([...li.querySelectorAll('.ltx_bibblock')].map(b => b.textContent).join(' ') || li.textContent);
+    const link = [...li.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).join(' ');
+    const arxiv = `${entry} ${link}`.match(/(?:arxiv[:. \/]*(?:preprint\s*)?(?:arxiv:)?|abs\/)(\d{4}\.\d{4,5})/i)?.[1];
+    return {
+      citedPaper: { title: entry.slice(0, 200), externalIds: arxiv ? { ArXiv: arxiv } : {} },
+      contexts: [...(cited.get(li.id) || [])], intents: [], isInfluential: false
+    };
+  });
+}
+
 export async function readSection(id, section, fetchFn = fetch) {
   const res = await fetchFn(`https://arxiv.org/html/${id}`);
   if (!res.ok) throw new Error(`arXiv has no HTML version of ${id}. Rely on the abstract and the citing sentences.`);

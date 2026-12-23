@@ -1,6 +1,6 @@
 import { DEFAULT_MODELS, structured } from './gemini.js';
 import { SUMMARY_SCHEMA, summaryPrompt } from './tasks.js';
-import { fetchReferences, readSection } from './sources.js';
+import { fetchReferences, htmlReferences, readSection } from './sources.js';
 import { runAgent } from './agent.js';
 import { STATUSES, parseArxivId, defaultArea, fetchPaper, findSummary, upsert, toMarkdown } from './papers.js';
 
@@ -133,7 +133,18 @@ function renderPath(path) {
   }));
 }
 
+let ticker = null;
+function waiting(rootId, turn) {
+  clearInterval(ticker);
+  const start = Date.now();
+  const show = () => { $('agentState').textContent = `for ${rootId}: waiting for Gemini, call ${turn} (${Math.round((Date.now() - start) / 1000)} s)`; };
+  show();
+  ticker = setInterval(show, 1000);
+}
+
 function renderEvent(e) {
+  if (e.type === 'waiting') { waiting(e.rootId, e.turn); return; }
+  if (e.type !== 'note') clearInterval(ticker);
   log.push(e);
   const short = v => { const s = JSON.stringify(v); return s.length > 90 ? s.slice(0, 90) + '…' : s; };
   let node;
@@ -160,13 +171,16 @@ $('build').onclick = async () => {
   $('agentState').textContent = `for ${rootId}: working…`;
   const env = {
     getPaper: fetchPaper, findSummary,
-    getReferences: id => fetchReferences(id),
+    getReferences: async id => {
+      const found = await fetchReferences(id).catch(() => []);
+      return found.length ? found : htmlReferences(id);
+    },
     readSection: (id, section) => readSection(id, section),
     library: () => library,
     save: (paper, changes) => persist(upsert(library, paper, changes))
   };
   try {
-    const result = await runAgent({ rootId, model: $('model').value, key: geminiKey, env, onEvent: renderEvent, signal: controller.signal });
+    const result = await runAgent({ rootId, model: $('model').value, key: geminiKey, env, onEvent: e => renderEvent({ ...e, rootId }), signal: controller.signal });
     renderPath(result.path);
     await chrome.storage.local.set({ lastRun: { rootId, path: result.path, log } });
     $('agentState').textContent = `for ${rootId}: ${result.path.length} papers, ${result.turns} model calls`;
@@ -176,6 +190,7 @@ $('build').onclick = async () => {
     $('agentState').textContent = `for ${rootId}: ${stopped ? 'stopped' : 'failed'}`;
     await chrome.storage.local.set({ lastRun: { rootId, path: [], log } });
   } finally {
+    clearInterval(ticker);
     $('build').disabled = false;
     $('stop').hidden = true;
   }

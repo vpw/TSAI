@@ -2,18 +2,25 @@
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 export const DEFAULT_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
 
-async function call(path, { key, body, signal, fetchFn = fetch }) {
+async function call(path, { key, body, signal, fetchFn = fetch, onRetry, timeoutMs = 120000 }) {
   if (!key) throw new Error('No Gemini API key. Add it on the options page.');
   for (let attempt = 0; ; attempt++) {
+    const limit = AbortSignal.timeout(timeoutMs);
     const res = await fetchFn(`${BASE}/${path}`, {
-      method: body ? 'POST' : 'GET', signal,
+      method: body ? 'POST' : 'GET', signal: signal ? AbortSignal.any([signal, limit]) : limit,
       headers: { 'x-goog-api-key': key, ...(body && { 'Content-Type': 'application/json' }) },
       ...(body && { body: JSON.stringify(body) })
+    }).catch(err => {
+      if (err.name === 'TimeoutError') throw new Error(`Gemini did not answer within ${timeoutMs / 1000} s. Try again, or pick the other model.`);
+      throw err;
     });
     if (res.ok) return res;
     const detail = await res.json().then(j => j.error?.message).catch(() => '');
     if ((res.status === 429 || res.status >= 500) && attempt < 3) {
-      await new Promise(r => setTimeout(r, 2000 * 2 ** attempt));
+      const seconds = 5 * 2 ** attempt;
+      onRetry?.(`Gemini ${res.status} (${detail || res.statusText}). Retrying in ${seconds} s.`);
+      await new Promise(r => setTimeout(r, seconds * 1000));
+      signal?.throwIfAborted();
       continue;
     }
     throw new Error(`Gemini ${res.status}: ${detail || res.statusText}`);
@@ -26,13 +33,13 @@ export async function listModels(key, fetchFn) {
     .map(m => m.name.replace('models/', ''));
 }
 
-export async function generate({ model, key, body, signal, fetchFn }) {
-  return (await call(`models/${model}:generateContent`, { key, body, signal, fetchFn })).json();
+export async function generate({ model, key, body, signal, fetchFn, onRetry }) {
+  return (await call(`models/${model}:generateContent`, { key, body, signal, fetchFn, onRetry })).json();
 }
 
 // Server-sent events: calls onText with the text so far; returns the full text and token usage.
-export async function stream({ model, key, body, signal, fetchFn, onText }) {
-  const res = await call(`models/${model}:streamGenerateContent?alt=sse`, { key, body, signal, fetchFn });
+export async function stream({ model, key, body, signal, fetchFn, onText, onRetry }) {
+  const res = await call(`models/${model}:streamGenerateContent?alt=sse`, { key, body, signal, fetchFn, onRetry });
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = '', text = '', usage = {};
   const take = line => {
@@ -77,13 +84,13 @@ export function addUsage(total, usage = {}) {
 }
 
 // Streams a JSON reply, validates it, and retries once with the error message.
-export async function structured({ model, key, prompt, schema, signal, fetchFn, onText }) {
+export async function structured({ model, key, prompt, schema, signal, fetchFn, onText, onRetry }) {
   const usage = { input: 0, output: 0 };
   let problem = '';
   for (let attempt = 1; attempt <= 2; attempt++) {
     const retry = problem ? `\n\nYour previous reply was rejected: ${problem}. Return JSON that follows the schema.` : '';
     const reply = await stream({
-      model, key, signal, fetchFn, onText,
+      model, key, signal, fetchFn, onText, onRetry,
       body: {
         contents: [{ role: 'user', parts: [{ text: prompt + retry }] }],
         generationConfig: { responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema } } }
