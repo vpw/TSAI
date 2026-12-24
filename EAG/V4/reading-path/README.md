@@ -34,6 +34,7 @@ Full logs of queries, tool calls, results and the final answer, both on LoRA (21
 
 | Log | Version | Tools used | Outcome |
 |---|---|---|---|
+| [two levels (shown in the video)](logs/lora-haiku-two-levels.json) | 0.4.1 | `get_paper`, `check_library`, `get_references` (3x), `save_to_library` (3x), `find_summary` (3x) | Transformer understood; saved BERT and adapter tuning, then residual adapters at level 2 |
 | [empty library](logs/lora-haiku-empty-library.json) | 0.4.0 | `get_paper`, `get_references` (3x), `check_library`, `save_to_library` (2x) | Saved the Transformer and adapter tuning |
 | [Transformer understood](logs/lora-haiku-transformer-understood.json) | 0.4.1 | `get_paper`, `get_references` (2x), `check_library`, `save_to_library`, `find_summary` | Skipped the Transformer, saved BERT, added nothing under it |
 
