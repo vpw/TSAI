@@ -109,3 +109,11 @@ test('OpenRouter summary reads the stream and closes the schema', async () => {
   assert.deepEqual(result.usage, { input: 7, output: 2 });
   assert.equal(body.response_format.json_schema.schema.additionalProperties, false);
 });
+
+test('a summary link is attached to its step on the path', async () => {
+  const env = { ...fakeEnv(), findSummary: async id => `https://instaxiv.com/p/${id}` };
+  const { run, path } = createTools('root', env);
+  await run.save_to_library({ arxiv_id: 'a', required_by: 'root', reason: 'r', area: 'x' });
+  await run.find_summary({ arxiv_id: 'a' });
+  assert.equal(path()[0].summary, 'https://instaxiv.com/p/a');
+});

@@ -130,6 +130,7 @@ function renderPath(path) {
     const li = el('li', '');
     li.append(Object.assign(el('a', s.title), { href: `https://arxiv.org/abs/${s.id}`, target: '_blank' }),
       el('div', `level ${s.level} · ${library[s.id]?.status || 'removed'} · ${s.reason}`, 'muted'));
+    if (s.summary) li.append(Object.assign(el('a', 'Summary on instaxiv'), { href: s.summary, target: '_blank' }));
     return li;
   }));
 }

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Reading Path",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Works out what to read before an arXiv paper and keeps your reading library.",
   "permissions": ["storage", "sidePanel"],
   "host_permissions": ["https://arxiv.org/*", "https://www.arxiv.org/*", "https://export.arxiv.org/*", "https://instaxiv.com/*", "https://api.semanticscholar.org/*", "https://generativelanguage.googleapis.com/*", "https://openrouter.ai/*"],
