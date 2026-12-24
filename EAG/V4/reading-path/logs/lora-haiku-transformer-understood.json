@@ -1,0 +1,746 @@
+[
+  {
+    "type": "query",
+    "text": "Build the reading path for arXiv paper 2106.09685.",
+    "model": "anthropic/claude-haiku-5.5",
+    "time": "2026-12-24T17:11:02.809Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "thought",
+    "turn": 1,
+    "text": "I'll start by fetching the paper's metadata to confirm what it is.",
+    "time": "2026-12-24T17:11:04.238Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "call",
+    "turn": 1,
+    "name": "get_paper",
+    "args": {
+      "arxiv_id": "2106.09685"
+    },
+    "time": "2026-12-24T17:11:04.238Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "result",
+    "turn": 1,
+    "name": "get_paper",
+    "response": {
+      "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+      "published": "2021-06-17",
+      "category": "cs.CL",
+      "abstract": "An important paradigm of natural language processing consists of large-scale pre-training on general domain data and adaptation to particular tasks or domains. As we pre-train larger models, full fine-tuning, which retrains all model parameters, becomes less feasible. Using GPT-3 175B as an example -- deploying independent instances of fine-tuned models, each with 175B parameters, is prohibitively expensive. We propose Low-Rank Adaptation, or LoRA, which freezes the pre-trained model weights and injects trainable rank decomposition matrices into each layer of the Transformer architecture, greatly reducing the number of trainable parameters for downstream tasks. Compared to GPT-3 175B fine-tuned with Adam, LoRA can reduce the number of trainable parameters by 10,000 times and the GPU memory requirement by 3 times. LoRA performs on-par or better than fine-tuning in model quality on RoBERTa, DeBERTa, GPT-2, and GPT-3, despite having fewer trainable parameters, a higher training throughput, and, unlike adapters, no additional inference latency. We also provide an empirical investigation into rank-deficiency in language model adaptation, which sheds light on the efficacy of LoRA. We release a package that facilitates the integration of LoRA with PyTorch models and provide our implementations and model checkpoints for RoBERTa, DeBERTa, and GPT-2 at https://github.com/microsoft/LoRA."
+    },
+    "time": "2026-12-24T17:11:04.239Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "call",
+    "turn": 2,
+    "name": "get_references",
+    "args": {
+      "arxiv_id": "2106.09685"
+    },
+    "time": "2026-12-24T17:11:05.002Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "result",
+    "turn": 2,
+    "name": "get_references",
+    "response": {
+      "candidates": [
+        {
+          "arxiv_id": "2101.00190",
+          "title": "Prefix-Tuning: Optimizing Continuous Prompts for Generation",
+          "year": 2021,
+          "citations": 6980,
+          "influential": true,
+          "intents": [
+            "background",
+            "result",
+            "methodology"
+          ],
+          "citing_sentences": [
+            "We focus on “prefixing”, which prepends these tokens to the prompt, and “infixing”, which appends to the prompt; both are discussed in [21].",
+            "More recently, [14, 19, 21, 25] proposed optimizing the input word embeddings in lieu of fine-tuning, akin to a continuous and differentiable generalization of prompt engineering.",
+            "We include one such baseline reported in prior work [21], which tunes just the last two layers (FT-Top2)."
+          ]
+        },
+        {
+          "arxiv_id": "1902.00751",
+          "title": "Parameter-Efficient Transfer Learning for NLP",
+          "year": 2019,
+          "citations": 8359,
+          "influential": true,
+          "intents": [
+            "background",
+            "methodology"
+          ],
+          "citing_sentences": [
+            "Adapter tuning [15] inserts adapter layers between the self-attention module (and the MLP module) and the subsequent residual connection.",
+            "Our method uses a bottleneck structure similar to [15] to impose a low-rank constraint on the weight updates.",
+            "[15, 34] propose inserting adapter layers between existing layers in a neural network."
+          ]
+        },
+        {
+          "arxiv_id": "1810.04805",
+          "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+          "year": 2019,
+          "citations": 129066,
+          "influential": true,
+          "intents": [
+            "background"
+          ],
+          "citing_sentences": [
+            "Variants of it include learning just a subset of the parameters [8, 9], yet practitioners often retrain all of them to maximize the downstream performance.",
+            "As larger models are trained every few months, this changes from a mere “inconvenience” for GPT-2 [32] or BERT-large [9] to a critical deployment challenge for GPT-3 [6] with 175 billion trainable parameters.2\nMany researchers sought to mitigate this",
+            "Fine-tuning retrains a model pre-trained on general domains to a specific task [9, 31]."
+          ]
+        },
+        {
+          "arxiv_id": null,
+          "title": "Decoupled Weight Decay Regularization",
+          "year": 2017,
+          "citations": 45800,
+          "influential": true,
+          "intents": [
+            "methodology"
+          ],
+          "citing_sentences": [
+            "Hyperparameters We train all of our GPT-2 models using AdamW [26] and a linear learning rate schedule for 5 epochs.",
+            "Hyperparameters For all of our GPT-3 experiments, we train using AdamW [26] for 2 epochs with a batch size of 100k tokens, a sequence length of 768, and a weight decay factor of 0.",
+            "Hyperparameters For all of our GPT-3 experiments, we train using AdamW [26] for 2 epochs with a batch size of 100k tokens, a sequence length of 768, and a weight decay factor of 0.1."
+          ]
+        },
+        {
+          "arxiv_id": "1704.05426",
+          "title": "A Broad-Coverage Challenge Corpus for Sentence Understanding through Inference",
+          "year": 2017,
+          "citations": 5548,
+          "influential": true,
+          "intents": [
+            "background"
+          ],
+          "citing_sentences": [
+            "In this work, we only report accuracy on MultiNLI-matched validation set.",
+            "MultiNLI is a natural language inference dataset [37], consisting of 392, 702 training and 9, 815 validation examples.",
+            "We present two configurations for LoRA: one with rq = rv = 4\n4Recent works treat MultiNLI-matched and MultiNLI-mismatched as separate tasks."
+          ]
+        },
+        {
+          "arxiv_id": "2005.14165",
+          "title": "Language Models are Few-Shot Learners",
+          "year": 2020,
+          "citations": 69128,
+          "influential": true,
+          "intents": [
+            "background"
+          ],
+          "citing_sentences": [
+            "While GPT-3 175B can adapt its behavior with just a few additional training examples, the result depends heavily on the input prompt [6].",
+            "GPT-3 [6] is the largest single Transformer language model trained to-date with 175B parameters.",
+            "For instance, pΦ(y|x) can be a generic multi-task learner such as GPT-2 [32] or GPT-3 [6] based on the Transformer architecture [36]."
+          ]
+        },
+        {
+          "arxiv_id": null,
+          "title": "The WebNLG Challenge: Generating Text from RDF Data",
+          "year": 2017,
+          "citations": 476,
+          "influential": true,
+          "intents": [
+            "background"
+          ],
+          "citing_sentences": [
+            "WebNLG is another commonly used dataset for data-to-text evaluation [10].",
+            "With 22K examples in total WebNLG comprises 14 distinct categories, nine of which are seen during training.",
+            "We also repeat our experiment on DART [27] and WebNLG [10] following the setup of [21]."
+          ]
+        },
+        {
+          "arxiv_id": "1706.03762",
+          "title": "Attention is All you Need",
+          "year": 2017,
+          "citations": 211721,
+          "influential": false,
+          "intents": [
+            "background"
+          ],
+          "citing_sentences": [
+            "Transformer [36] is a sequence-to-sequence architecture that makes heavy use of self-attention.",
+            "For instance, pΦ(y|x) can be a generic multi-task learner such as GPT-2 [32] or GPT-3 [6] based on the Transformer architecture [36]."
+          ]
+        },
+        {
+          "arxiv_id": "1705.08045",
+          "title": "Learning multiple visual domains with residual adapters",
+          "year": 2017,
+          "citations": 1190,
+          "influential": false,
+          "intents": [
+            "background",
+            "methodology"
+          ],
+          "citing_sentences": [
+            "[15, 34] propose inserting adapter layers between existing layers in a neural network.",
+            "However, in practice, existing techniques either introduce inference latency [15, 34] by extending model depth or reduce the"
+          ]
+        },
+        {
+          "arxiv_id": "1612.00796",
+          "title": "Overcoming catastrophic forgetting in neural networks",
+          "year": 2016,
+          "citations": 12441,
+          "influential": false,
+          "intents": [
+            "background"
+          ],
+          "citing_sentences": [
+            "Specifically, preforming the usual weight decay on A and B is similar to decaying back to the pre-trained weights, which has been studied as a potentially effective form of regularization against “catastrophic forgetting” [16, 18]."
+          ]
+        },
+        {
+          "arxiv_id": "2104.08691",
+          "title": "The Power of Scale for Parameter-Efficient Prompt Tuning",
+          "year": 2021,
+          "citations": 6632,
+          "influential": false,
+          "intents": [
+            "background"
+          ],
+          "citing_sentences": [
+            "More recently, [14, 19, 21, 25] proposed optimizing the input word embeddings in lieu of fine-tuning, akin to a continuous and differentiable generalization of prompt engineering."
+          ]
+        },
+        {
+          "arxiv_id": null,
+          "title": "A unified architecture for natural language processing: deep neural networks with multitask learning",
+          "year": 2008,
+          "citations": 6255,
+          "influential": false,
+          "intents": [
+            "background"
+          ],
+          "citing_sentences": [
+            "Variants of it include learning just a subset of the parameters [8, 9], yet practitioners often retrain all of them to maximize the downstream performance."
+          ]
+        },
+        {
+          "arxiv_id": "0810.3286",
+          "title": "A Singular Value Thresholding Algorithm for Matrix Completion",
+          "year": 2008,
+          "citations": 6240,
+          "influential": false,
+          "intents": [
+            "background"
+          ],
+          "citing_sentences": [
+            "A lot of machine learning problems have certain intrinsic low-rank structure [7, 13, 23, 24]."
+          ]
+        },
+        {
+          "arxiv_id": "1706.09254",
+          "title": "The E2E Dataset: New Challenges For End-to-End Generation",
+          "year": 2017,
+          "citations": 563,
+          "influential": false,
+          "intents": [
+            "methodology"
+          ],
+          "citing_sentences": [
+            "For a direct comparison with [21] on GPT-2, we follow their setup and use Table-to-Text E2E NLG Challenge [28], a language generation task."
+          ]
+        },
+        {
+          "arxiv_id": "1412.6980",
+          "title": "Adam: A Method for Stochastic Optimization",
+          "year": 2014,
+          "citations": 178469,
+          "influential": false,
+          "intents": [],
+          "citing_sentences": []
+        },
+        {
+          "arxiv_id": "1907.11692",
+          "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+          "year": 2019,
+          "citations": 33537,
+          "influential": false,
+          "intents": [],
+          "citing_sentences": []
+        },
+        {
+          "arxiv_id": null,
+          "title": "Language Models are Unsupervised Multitask Learners",
+          "year": 2019,
+          "citations": 32312,
+          "influential": false,
+          "intents": [],
+          "citing_sentences": []
+        },
+        {
+          "arxiv_id": null,
+          "title": "Improving Language Understanding by Generative Pre-Training",
+          "year": 2018,
+          "citations": 16114,
+          "influential": false,
+          "intents": [],
+          "citing_sentences": []
+        },
+        {
+          "arxiv_id": null,
+          "title": "Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank",
+          "year": 2013,
+          "citations": 10181,
+          "influential": false,
+          "intents": [],
+          "citing_sentences": []
+        },
+        {
+          "arxiv_id": "1804.07461",
+          "title": "GLUE: A Multi-Task Benchmark and Analysis Platform for Natural Language Understanding",
+          "year": 2018,
+          "citations": 9512,
+          "influential": false,
+          "intents": [],
+          "citing_sentences": []
+        }
+      ]
+    },
+    "time": "2026-12-24T17:11:05.960Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "thought",
+    "turn": 3,
+    "text": "The paper's references include the Transformer and BERT as the architecture and pretrain-then-finetune paradigm LoRA builds on. Next I'll check which of the candidates are already in the reader's library.",
+    "time": "2026-12-24T17:11:08.422Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "call",
+    "turn": 3,
+    "name": "check_library",
+    "args": {
+      "arxiv_ids": [
+        "1706.03762",
+        "1810.04805",
+        "1902.00751",
+        "2005.14165"
+      ]
+    },
+    "time": "2026-12-24T17:11:08.422Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "result",
+    "turn": 3,
+    "name": "check_library",
+    "response": {
+      "papers": [
+        {
+          "arxiv_id": "1706.03762",
+          "status": "understood"
+        },
+        {
+          "arxiv_id": "1810.04805",
+          "status": "to-read"
+        },
+        {
+          "arxiv_id": "1902.00751",
+          "status": "to-read"
+        },
+        {
+          "arxiv_id": "2005.14165",
+          "status": "not in library"
+        }
+      ]
+    },
+    "time": "2026-12-24T17:11:08.422Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "thought",
+    "turn": 4,
+    "text": "The Transformer is already marked understood, so I won't save it. BERT is in the library as to-read and is needed for the pretrain-then-finetune setup, so I'll save it and look up its summary.",
+    "time": "2026-12-24T17:11:10.711Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "call",
+    "turn": 4,
+    "name": "save_to_library",
+    "args": {
+      "arxiv_id": "1810.04805",
+      "required_by": "2106.09685",
+      "reason": "LoRA adapts large pre-trained Transformer language models with task-specific fine-tuning; BERT introduces this pretrain-then-finetune paradigm and the models LoRA is applied to.",
+      "area": "NLP / pre-trained language models"
+    },
+    "time": "2026-12-24T17:11:10.711Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "result",
+    "turn": 4,
+    "name": "save_to_library",
+    "response": {
+      "saved": true,
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+      "level": 1,
+      "status": "to-read"
+    },
+    "time": "2026-12-24T17:11:10.715Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "call",
+    "turn": 4,
+    "name": "find_summary",
+    "args": {
+      "arxiv_id": "1810.04805"
+    },
+    "time": "2026-12-24T17:11:10.715Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "result",
+    "turn": 4,
+    "name": "find_summary",
+    "response": {
+      "url": null
+    },
+    "time": "2026-12-24T17:11:11.421Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "thought",
+    "turn": 5,
+    "text": "BERT's summary link is not available. Since BERT is saved and not yet understood, I'll check its references for any further prerequisite.",
+    "time": "2026-12-24T17:11:13.399Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "call",
+    "turn": 5,
+    "name": "get_references",
+    "args": {
+      "arxiv_id": "1810.04805"
+    },
+    "time": "2026-12-24T17:11:13.399Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "result",
+    "turn": 5,
+    "name": "get_references",
+    "response": {
+      "candidates": [
+        {
+          "arxiv_id": "1802.05365",
+          "title": "Deep Contextualized Word Representations",
+          "year": 2018,
+          "citations": 12653,
+          "influential": true,
+          "intents": [
+            "background",
+            "methodology"
+          ],
+          "citing_sentences": [
+            "BERTLARGE outperforms the authors’ baseline ESIM+ELMo system by +27.1%.",
+            "The comparisons between BERT, OpenAI GPT and ELMo are shown visually in Figure 1.",
+            "When integrating contextual word embeddings with existing task-specific architectures, ELMo advances the state-of-the-art for several major NLP benchmarks (Peters et al., 2018) including question answering (Rajpurkar et al."
+          ]
+        },
+        {
+          "arxiv_id": "1606.05250",
+          "title": "SQuAD: 100,000+ Questions for Machine Comprehension of Text",
+          "year": 2016,
+          "citations": 10523,
+          "influential": true,
+          "intents": [
+            "background",
+            "methodology"
+          ],
+          "citing_sentences": [
+            "…task-specific architectures, ELMo advances the state-of-the-art for several major NLP benchmarks (Peters et al., 2018) including question answering (Rajpurkar et al., 2016) on SQuAD, sentiment analysis (Socher et al., 2013), and named entity recogni",
+            "QNLI Question Natural Language Inference is a version of the Stanford Question Answering Dataset (Rajpurkar et al., 2016) which has been converted to a binary classification task (Wang et al., 2018).",
+            "QNLI Question Natural Language Inference is a version of the Stanford Question Answering Dataset (Rajpurkar et al., 2016) which has been converted to a binary classification task (Wang et al."
+          ]
+        },
+        {
+          "arxiv_id": "1706.03762",
+          "title": "Attention is All you Need",
+          "year": 2017,
+          "citations": 211722,
+          "influential": true,
+          "intents": [
+            "methodology"
+          ],
+          "citing_sentences": [
+            "For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al.",
+            "For example, in OpenAI GPT, the authors use a leftto-right architecture, where every token can only attended to previous tokens in the self-attention layers of the Transformer (Vaswani et al., 2017).",
+            "BERT’s model architecture is a multi-layer bidirectional Transformer encoder based on the original implementation described in Vaswani et al. (2017) and released in the tensor2tensor library.2 Because the use of Transformers has become ubiquitous rec"
+          ]
+        },
+        {
+          "arxiv_id": "1808.08949",
+          "title": "Dissecting Contextual Word Embeddings: Architecture and Representation",
+          "year": 2018,
+          "citations": 514,
+          "influential": true,
+          "intents": [
+            "background",
+            "methodology"
+          ],
+          "citing_sentences": [
+            " v2.0 Test F1 to 83.1 (5.1 point absolute improvement). 1 Introduction Language model pre-training has been shown to be effective for improving many natural language processing tasks (Dai and Le,2015;Peters et al., 2018a;Radford et al.,2018;Howard an",
+            "BERTLARGE outperforms the authors’ baseline ESIM+ELMo system by +27.1%.",
+            "The comparisons between BERT, OpenAI GPT and ELMo are shown visually in Figure 1."
+          ]
+        },
+        {
+          "arxiv_id": null,
+          "title": "Improving language understanding with unsupervised learning",
+          "year": 2018,
+          "citations": null,
+          "influential": true,
+          "intents": [
+            "background",
+            "methodology"
+          ],
+          "citing_sentences": [
+            "A recent trend in transfer learning from language models (LMs) is to pre-train some model architecture on a LM objective before fine-tuning that same model for a supervised downstream task (Dai and Le, 2015; Howard and Ruder, 2018; Radford et al., 20",
+            "The fine-tuning approach, such as the Generative Pre-trained Transformer (OpenAI GPT) (Radford et al., 2018), introduces minimal task-specific parameters, and is trained on the downstream tasks by simply fine-tuning the pretrained parameters.",
+            "At least partly due this advantage, OpenAI GPT (Radford et al., 2018) achieved previously state-of-the-art results on many sentencelevel tasks from the GLUE benchmark (Wang et al."
+          ]
+        },
+        {
+          "arxiv_id": "1704.05426",
+          "title": "A Broad-Coverage Challenge Corpus for Sentence Understanding through Inference",
+          "year": 2017,
+          "citations": 5549,
+          "influential": true,
+          "intents": [
+            "background"
+          ],
+          "citing_sentences": [
+            "MNLI Multi-Genre Natural Language Inference is a large-scale, crowdsourced entailment classification task (Williams et al., 2018).",
+            "These tasks include sentence-level tasks such as natural language inference (Bowman et al., 2015; Williams et al., 2018) and paraphrasing (Dolan and Brockett, 2005), which aim to predict the relationships between sentences by analyzing them holistica",
+            "These tasks include sentence-level tasks such as natural language inference (Bowman et al., 2015; Williams et al., 2018) and paraphrasing (Dolan and Brockett, 2005), which aim to predict the relationships between sentences by analyzing them holistica"
+          ]
+        },
+        {
+          "arxiv_id": "1705.03551",
+          "title": "TriviaQA: A Large Scale Distantly Supervised Challenge Dataset for Reading Comprehension",
+          "year": 2017,
+          "citations": 4888,
+          "influential": true,
+          "intents": [
+            "methodology"
+          ],
+          "citing_sentences": [
+            "We therefore use very modest data augmentation in our submitted system by jointly training on SQuAD and TriviaQA (Joshi et al., 2017).",
+            "If we fine-tune on only SQuAD (without TriviaQA) we lose 0.1-0.4 F1 and still outperform all existing systems by a wide margin."
+          ]
+        },
+        {
+          "arxiv_id": "1809.08370",
+          "title": "Semi-Supervised Sequence Modeling with Cross-View Training",
+          "year": 2018,
+          "citations": 350,
+          "influential": true,
+          "intents": [
+            "methodology"
+          ],
+          "citing_sentences": [
+            "BERTLARGE outperforms the existing SOTA, Cross-View Training with multi-task learning (Clark et al., 2018), by +0.2 on CoNLL-2003 NER Test.",
+            "BERTLARGE outperforms the existing SOTA, Cross-View Training with multi-task learning (Clark et al., 2018), by +0."
+          ]
+        },
+        {
+          "arxiv_id": "1310.4546",
+          "title": "Distributed Representations of Words and Phrases and their Compositionality",
+          "year": 2013,
+          "citations": 37125,
+          "influential": false,
+          "intents": [
+            "methodology"
+          ],
+          "citing_sentences": [
+            "Ando and Zhang, 2005; Blitzer et al., 2006) and neural (Collobert and Weston, 2008; Mikolov et al., 2013; Pennington et al., 2014) methods.",
+            "To pretrain word embedding vectors, left-to-right language modeling objectives have been used (Mnih and Hinton, 2009), as well as objectives to discriminate correct from incorrect words in left and right context (Mikolov et al., 2013)."
+          ]
+        },
+        {
+          "arxiv_id": null,
+          "title": "GloVe: Global Vectors for Word Representation",
+          "year": 2014,
+          "citations": 36383,
+          "influential": false,
+          "intents": [
+            "methodology"
+          ],
+          "citing_sentences": [
+            "Ando and Zhang, 2005; Blitzer et al., 2006) and neural (Collobert and Weston, 2008; Mikolov et al., 2013; Pennington et al., 2014) methods.",
+            ", 2006) and neural (Mikolov et al., 2013; Pennington et al., 2014) methods."
+          ]
+        },
+        {
+          "arxiv_id": "1609.08144",
+          "title": "Google's Neural Machine Translation System: Bridging the Gap between Human and Machine Translation",
+          "year": 2016,
+          "citations": 7608,
+          "influential": false,
+          "intents": [
+            "methodology"
+          ],
+          "citing_sentences": [
+            "The specifics are:\n• We use WordPiece embeddings (Wu et al., 2016) with a 30,000 token vocabulary."
+          ]
+        },
+        {
+          "arxiv_id": null,
+          "title": "ImageNet: A large-scale hierarchical image database",
+          "year": 2009,
+          "citations": 80433,
+          "influential": false,
+          "intents": [
+            "background"
+          ],
+          "citing_sentences": [
+            "Computer vision research has also demonstrated the importance of transfer learning from large pre-trained models, where an effective recipe is to fine-tune models pre-trained with ImageNet (Deng et al., 2009; Yosinski et al., 2014).",
+            "Outside of NLP, computer vision research has also demonstrated the importance of transfer learning from large pre-trained models, where an effective recipe is to fine-tune\nmodels pre-trained on ImageNet (Deng et al., 2009; Yosinski et al., 2014)."
+          ]
+        },
+        {
+          "arxiv_id": "1411.1792",
+          "title": "How transferable are features in deep neural networks?",
+          "year": 2014,
+          "citations": 10092,
+          "influential": false,
+          "intents": [
+            "background"
+          ],
+          "citing_sentences": [
+            "Computer vision research has also demonstrated the importance of transfer learning from large pre-trained models, where an effective recipe is to fine-tune models pre-trained with ImageNet (Deng et al., 2009; Yosinski et al., 2014).",
+            "Outside of NLP, computer vision research has also demonstrated the importance of transfer learning from large pre-trained models, where an effective recipe is to fine-tune\nmodels pre-trained on ImageNet (Deng et al., 2009; Yosinski et al., 2014)."
+          ]
+        },
+        {
+          "arxiv_id": "1508.05326",
+          "title": "A large annotated corpus for learning natural language inference",
+          "year": 2015,
+          "citations": 5018,
+          "influential": false,
+          "intents": [
+            "background"
+          ],
+          "citing_sentences": [
+            "These tasks include sentence-level tasks such as natural language inference (Bowman et al., 2015; Williams et al., 2018) and paraphrasing (Dolan and Brockett, 2005), which aim to predict the relationships between sentences by analyzing them holistica",
+            "These tasks include sentence-level tasks such as natural language inference (Bowman et al., 2015; Williams et al., 2018) and paraphrasing (Dolan and Brockett, 2005), which aim to predict the relationships between sentences by analyzing them holistica"
+          ]
+        },
+        {
+          "arxiv_id": null,
+          "title": "Universal Language Model Fine-tuning for Text Classification",
+          "year": 2018,
+          "citations": 4587,
+          "influential": false,
+          "intents": [
+            "background",
+            "methodology"
+          ],
+          "citing_sentences": [
+            "A recent trend in transfer learning from language models (LMs) is to pre-train some model architecture on a LM objective before fine-tuning that same model for a supervised downstream task (Dai and Le, 2015; Howard and Ruder, 2018; Radford et al., 20",
+            "Language model pre-training has shown to be effective for improving many natural language processing tasks (Dai and Le, 2015; Peters et al., 2017, 2018; Radford et al., 2018; Howard and Ruder, 2018)."
+          ]
+        },
+        {
+          "arxiv_id": null,
+          "title": "“Cloze Procedure”: A New Tool for Measuring Readability",
+          "year": 1953,
+          "citations": 2710,
+          "influential": false,
+          "intents": [
+            "methodology"
+          ],
+          "citing_sentences": [
+            "model” (MLM), inspired by the Cloze task (Taylor, 1953).",
+            "We refer to this procedure as a “masked LM” (MLM), although it is often referred to as a Cloze task in the literature (Taylor, 1953)."
+          ]
+        },
+        {
+          "arxiv_id": null,
+          "title": "Domain Adaptation with Structural Correspondence Learning",
+          "year": 2006,
+          "citations": 1754,
+          "influential": false,
+          "intents": [
+            "background",
+            "methodology"
+          ],
+          "citing_sentences": [
+            "Learning widely applicable representations of words has been an active area of research for decades, including non-neural (Brown et al., 1992; Ando and Zhang, 2005; Blitzer et al., 2006) and neural (Mikolov et al.",
+            "Ando and Zhang, 2005; Blitzer et al., 2006) and neural (Collobert and Weston, 2008; Mikolov et al., 2013; Pennington et al., 2014) methods."
+          ]
+        },
+        {
+          "arxiv_id": null,
+          "title": "The Winograd Schema Challenge",
+          "year": 2011,
+          "citations": 1714,
+          "influential": false,
+          "intents": [
+            "background",
+            "methodology"
+          ],
+          "citing_sentences": [
+            "WNLI Winograd NLI is a small natural language inference dataset deriving from (Levesque et al., 2011).",
+            "RTE Recognizing Textual Entailment is a binary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).6\nWNLI Winograd NLI is a small natural language inference dataset deriving from (Levesque et al., 2011)."
+          ]
+        },
+        {
+          "arxiv_id": "1511.01432",
+          "title": "Semi-supervised Sequence Learning",
+          "year": 2015,
+          "citations": 1333,
+          "influential": false,
+          "intents": [
+            "background",
+            "methodology"
+          ],
+          "citing_sentences": [
+            "A recent trend in transfer learning from language models (LMs) is to pre-train some model architecture on a LM objective before fine-tuning that same model for a supervised downstream task (Dai and Le, 2015; Howard and Ruder, 2018; Radford et al., 20",
+            "Language model pre-training has shown to be effective for improving many natural language processing tasks (Dai and Le, 2015; Peters et al., 2017, 2018; Radford et al., 2018; Howard and Ruder, 2018)."
+          ]
+        },
+        {
+          "arxiv_id": null,
+          "title": "The Sixth PASCAL Recognizing Textual Entailment Challenge",
+          "year": 2009,
+          "citations": 984,
+          "influential": false,
+          "intents": [
+            "methodology"
+          ],
+          "citing_sentences": [
+            "RTE Recognizing Textual Entailment is a binary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).",
+            "RTE Recognizing Textual Entailment is a binary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).6\nWNLI Winograd NLI is a small natural language inference dataset deriving from (Levesque et al., 2011)."
+          ]
+        }
+      ]
+    },
+    "time": "2026-12-24T17:11:14.516Z",
+    "rootId": "2106.09685"
+  },
+  {
+    "type": "final",
+    "turn": 6,
+    "text": "**Reading path for 2106.09685 (LoRA: Low-Rank Adaptation of Large Language Models)**\n\nSaved: 1 prerequisite. The reference list has many candidates, but most are baselines or benchmarks LoRA is compared against (prefix-tuning, adapters, GPT-3, GLUE/MNLI/E2E/WebNLG, AdamW), so they are not needed to follow the paper.\n\n1. **Attention Is All You Need** (1706.03762). Already marked understood in your library, so not saved. LoRA injects its low-rank matrices into Transformer weight matrices, so this is the architecture you need.\n2. **BERT** (1810.04805). Saved. It introduces the pretrain-then-finetune paradigm that LoRA's motivation rests on. Its summary link was not available.\n3. **LoRA** (2106.09685). The target paper. Read the method section (freeze W, learn BA), then the rank-deficiency analysis.\n\nEssential prerequisites without an arXiv id:\n- Basic linear algebra: matrix rank, low-rank factorization, and the singular value decomposition. LoRA's rank argument depends on these.\n\nSkipped on purpose: the BERT reference list was checked at level two. Its central idea (the Transformer) is already understood, so nothing further was saved from it.",
+    "time": "2026-12-24T17:11:17.790Z",
+    "rootId": "2106.09685"
+  }
+]

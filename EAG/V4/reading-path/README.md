@@ -30,7 +30,12 @@ Options page, "Run baseline". Tasks are in `extension/tasks.js`.
 _Results: not run yet._
 
 ## Example runs (S3)
-_Not run yet. Add exported logs under `logs/` and list here which tools the agent used for each._
+Full logs of queries, tool calls, results and the final answer, both on LoRA (2106.09685) with `anthropic/claude-haiku-5.5`.
+
+| Log | Version | Tools used | Outcome |
+|---|---|---|---|
+| [empty library](logs/lora-haiku-empty-library.json) | 0.4.0 | `get_paper`, `get_references` (3x), `check_library`, `save_to_library` (2x) | Saved the Transformer and adapter tuning |
+| [Transformer understood](logs/lora-haiku-transformer-understood.json) | 0.4.1 | `get_paper`, `get_references` (2x), `check_library`, `save_to_library`, `find_summary` | Skipped the Transformer, saved BERT, added nothing under it |
 
 ## Tests
 `npm test`
